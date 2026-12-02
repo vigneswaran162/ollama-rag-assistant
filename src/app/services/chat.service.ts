@@ -2,11 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { ChatHistoryMessage, ChatMessage, OllamaResponse } from '../chat.model';
 
-export interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-}
 
 @Injectable({ providedIn: 'root' })
 export class ChatService {
@@ -14,14 +11,25 @@ export class ChatService {
 
   constructor(private http: HttpClient) {}
 
-  chat(messages: ChatMessage[]): Observable<ChatMessage> {
-    return this.http
-      .post<{ message: ChatMessage }>(`${this.api}/chat`, { messages })
-      .pipe(map(res => res.message));
-  }
+
+chat(messages: ChatHistoryMessage[]): Observable<OllamaResponse> {
+
+  const request = {
+    model: 'deepseek-r1:7b',
+    prompt: messages.map(m => m.content).join('\n'),
+    stream: false
+  };
+
+  return this.http.post<OllamaResponse>(
+    `${this.api}/generate`,
+    request
+  );
+}
+
+ 
 
   isOllamaOnline(): Observable<boolean> {
-    return this.http.get<{ ollama: boolean }>(`${this.api}/health`).pipe(
+    return this.http.get<{ ollama: boolean }>(`${this.api}/tags`).pipe(
       map(res => res.ollama),
       catchError(() => of(false))
     );
