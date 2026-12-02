@@ -1,0 +1,41 @@
+<button class="fab" type="button" aria-label="Open chat" *ngIf="!isOpen" (click)="toggle()">
+  <lucide-icon name="message-circle" [size]="28"></lucide-icon>
+</button>
+
+<section class="window" [class.minimized]="isMinimized" *ngIf="isOpen" @panel role="dialog" aria-label="Chat">
+  <header>
+    <div class="avatar"><lucide-icon name="bot" [size]="20"></lucide-icon></div>
+    <div class="title">
+      <strong>Local AI Assistant</strong>
+      <span class="status" [class.on]="online">
+        <i></i>{{ online ? 'Ollama online' : 'Ollama offline' }}
+      </span>
+    </div>
+    <button type="button" class="icon-btn" aria-label="Minimize" (click)="minimize()">
+      <lucide-icon [name]="isMinimized ? 'maximize-2' : 'minus'" [size]="18"></lucide-icon>
+    </button>
+    <button type="button" class="icon-btn" aria-label="Close" (click)="close()">
+      <lucide-icon name="x" [size]="18"></lucide-icon>
+    </button>
+  </header>
+
+  <ng-container *ngIf="!isMinimized">
+    <div class="messages" #scroller>
+      <div *ngFor="let m of messages" class="row" [class.user]="m.role === 'user'">
+        <div class="bubble" [class.error]="m.error">{{ m.content }}</div>
+        <small>{{ m.time | date: 'shortTime' }}</small>
+      </div>
+      <div class="row" *ngIf="typing">
+        <div class="bubble typing"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <form (ngSubmit)="send()">
+      <textarea name="draft" rows="1" [(ngModel)]="draft" (keydown)="onKeydown($event)"
+        placeholder="Type your message..." aria-label="Message"></textarea>
+      <button type="submit" class="send" aria-label="Send" [disabled]="!draft.trim() || typing">
+        <lucide-icon name="send" [size]="18"></lucide-icon>
+      </button>
+    </form>
+  </ng-container>
+</section>
